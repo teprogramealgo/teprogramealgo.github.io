@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+
+<!-- Seguridad: solo recursos propios + Google Fonts; nada puede enviar datos a otros sitios -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; frame-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- Vista previa para WhatsApp / redes (Te programé algo) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="@teprogramealgo">
+<meta property="og:title" content="🎁 Un regalo para ti">
+<meta property="og:description" content="Alguien preparó esto especialmente para ti. Ábrelo con el volumen activado 🔊">
+<meta property="og:url" content="https://teprogramealgo.github.io/regalos/kelin-27-jht9de/">
+<meta property="og:image" content="https://teprogramealgo.github.io/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Alguien preparó esto especialmente para ti. Ábrelo con el volumen activado 🔊">
+<meta name="theme-color" content="#0D0F1A">
+<link rel="icon" href="../logo.svg">
+
+<title>Para Kelin, 27</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* Una noche en 5 actos: sobre → foto que se revela → pastel → faroles de deseos → carta. Pantalla completa, un lienzo + capas HTML. */
+  :root {
+    --noche: #0D0F1A;  --noche-2: #151A2E;  --rosa: #FF4D8D;  --rosa-suave: #ff9cc2;
+    --oro: #FFD54A;    --tinta: #fff1f6;    --papel: #fbf1dc;  --tinta-carta: #4a2a1e;  --acento-carta: #a8452a;
+    --f-nombre: 'Dancing Script', 'Segoe Script', cursive;
+    --f-texto: 'Quicksand', 'Trebuchet MS', system-ui, sans-serif;
+    --ab: env(safe-area-inset-bottom, 0px); --ar: env(safe-area-inset-top, 0px);
+    color-scheme: dark;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body { background: var(--noche); color: var(--tinta); font-family: var(--f-texto); user-select: none; -webkit-user-select: none; }
+  canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+
+  .capa { position: fixed; left: 0; right: 0; text-align: center; z-index: 3; pointer-events: none;
+    padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+  #titulo { top: calc(var(--ar) + 6vh); opacity: 0; transform: scale(.85); transition: opacity 1s, transform 1s cubic-bezier(.2,1.5,.4,1); }
+  #titulo.ver { opacity: 1; transform: none; }
+  #titulo .eyebrow { font-weight: 700; font-size: clamp(16px, 4.6vw, 22px); letter-spacing: .12em; color: var(--oro); text-transform: uppercase; }
+  #titulo .nombre { font-family: var(--f-nombre); font-weight: 700; font-size: clamp(44px, 13vw, 64px); line-height: 1.1; color: #fff; text-shadow: 0 0 20px rgba(255,170,90,.7); }
+  #texto { bottom: calc(var(--ab) + 15vh); }
+  #texto.arriba { bottom: auto; top: calc(var(--ar) + 25vh); }
+  #msg { font-size: clamp(16px, 4.4vw, 20px); line-height: 1.55; min-height: 3.1em; max-width: 30em; margin: 0 auto; text-shadow: 0 2px 12px rgba(0,0,0,.8); text-wrap: balance; }
+  .typing::after { content: '|'; margin-left: 2px; color: var(--oro); animation: parpadeo .8s steps(1) infinite; }
+  @keyframes parpadeo { 50% { opacity: 0; } }
+  #pista { bottom: calc(var(--ab) + 11vh); font-weight: 700; font-size: clamp(15px, 4.3vw, 18px); color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.6); opacity: 0; transition: opacity .5s; }
+  #pista.ver { opacity: 1; animation: respira 1.8s ease-in-out infinite; }
+  @keyframes respira { 50% { transform: scale(1.05); } }
+  #contador { position: fixed; top: calc(var(--ar) + 16px); right: max(16px, env(safe-area-inset-right, 0px)); z-index: 3; font-weight: 700; font-size: 14px; color: #ffe9b0;
+    background: rgba(255,213,74,.12); border: 1px solid rgba(255,213,74,.4); border-radius: 99px; padding: 6px 12px; opacity: 0; transition: opacity .5s; pointer-events: none; font-variant-numeric: tabular-nums; }
+  #contador.ver { opacity: 1; }
+
+  .boton { font: 700 15px var(--f-texto); border-radius: 99px; padding: 11px 20px; cursor: pointer; border: 1px solid var(--oro); background: rgba(255,213,74,.14); color: #ffe9b0; }
+  .boton:focus-visible { outline: 2px solid var(--oro); outline-offset: 3px; }
+  #sig { position: fixed; left: 50%; bottom: calc(var(--ab) + 3.5vh); transform: translate(-50%, 12px); z-index: 6; opacity: 0; pointer-events: none; transition: opacity .6s, transform .6s; white-space: nowrap; }
+  #sig.ver { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); animation: llama 2.4s ease-in-out infinite; }
+  @keyframes llama { 50% { box-shadow: 0 0 22px rgba(255,213,74,.45); } }
+  #mic { position: fixed; left: 50%; bottom: calc(var(--ab) + 3.5vh); transform: translateX(-50%); z-index: 6; opacity: 0; pointer-events: none; transition: opacity .5s; white-space: nowrap; }
+  #mic.ver { opacity: 1; pointer-events: auto; }
+  #mic.oye { background: var(--oro); color: var(--noche); }
+  #son { position: fixed; left: max(14px, env(safe-area-inset-left, 0px)); bottom: calc(var(--ab) + 14px); z-index: 7; width: 42px; height: 42px; border-radius: 50%;
+    border: 1px solid rgba(255,213,74,.5); background: rgba(13,15,26,.6); color: var(--oro); font-size: 18px; cursor: pointer; display: none; }
+  #son.ver { display: block; }
+  #son:focus-visible { outline: 2px solid var(--oro); outline-offset: 3px; }
+  #velo { position: fixed; inset: 0; background: var(--noche); z-index: 8; opacity: 0; pointer-events: none; transition: opacity .6s; }
+  #velo.ver { opacity: 1; }
+
+  /* ---------- Acto 1: la Polaroid ---------- */
+  #polaroid { position: fixed; left: 50%; top: calc(var(--ar) + 40%); z-index: 4; width: min(72vw, 320px, calc((60vh - 70px) * .72));
+    background: #fbfaf6; padding: 12px 12px 0; border-radius: 3px; box-shadow: 0 24px 50px rgba(0,0,0,.6), 0 0 80px rgba(255,190,110,.15);
+    transform: translate(-50%, -50%) rotate(-3deg) scale(.9); opacity: 0; pointer-events: none; transition: opacity .9s, transform 1s cubic-bezier(.2,1.3,.4,1);
+    touch-action: none; cursor: grab; }
+  #polaroid.ver { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) rotate(-3deg); }
+  .foto-marco { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: #1b1a17; }
+  .foto-marco img { width: 100%; height: 100%; object-fit: cover; display: block; -webkit-user-drag: none; pointer-events: none; }
+  #quimica { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, #3a3226, #15130f 75%); mix-blend-mode: multiply; pointer-events: none; }
+  #pie { height: 56px; display: grid; place-items: center; font-family: var(--f-nombre); font-weight: 700; font-size: clamp(24px, 7vw, 30px); color: #3a2a24;
+    opacity: 0; transition: opacity 1.2s; }
+  #pie.ver { opacity: 1; }
+
+  /* ---------- Acto 0: sobre sellado ---------- */
+  #sobre { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; cursor: pointer; transition: opacity .9s; perspective: 900px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  #sobre.fuera { opacity: 0; pointer-events: none; }
+  .sobre-pila { display: grid; gap: 22px; justify-items: center; text-align: center; }
+  .sobre-de { font-weight: 700; font-size: 13px; letter-spacing: .28em; text-transform: uppercase; color: #ffe9b0; }
+  .sobre { position: relative; width: min(84vw, 340px); aspect-ratio: 1.5; border-radius: 10px; background: linear-gradient(160deg, #1d2440, var(--noche-2));
+    border: 1px solid rgba(255,213,74,.35); box-shadow: 0 30px 60px rgba(0,0,0,.55), 0 0 60px rgba(255,213,74,.12); transform-style: preserve-3d; animation: flota 3.2s ease-in-out infinite; }
+  @keyframes flota { 50% { transform: translateY(-8px) rotate(-1deg); } }
+  .sobre::after { content: ''; position: absolute; inset: 0; border-radius: 10px; background:
+    linear-gradient(to top right, transparent 49.5%, rgba(255,213,74,.16) 50%, transparent 51%) left bottom / 50% 60% no-repeat,
+    linear-gradient(to top left, transparent 49.5%, rgba(255,213,74,.16) 50%, transparent 51%) right bottom / 50% 60% no-repeat; }
+  .solapa { position: absolute; left: 0; right: 0; top: 0; height: 58%; background: linear-gradient(180deg, #252e52, #1b2140); clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center; transition: transform .9s cubic-bezier(.6,0,.3,1); z-index: 2; border-radius: 10px 10px 0 0; }
+  .sello { position: absolute; left: 50%; top: 58%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; z-index: 3; display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, #ffe58a, #e9a92a 55%, #b77a12); box-shadow: 0 4px 12px rgba(0,0,0,.45), inset 0 -3px 6px rgba(0,0,0,.25);
+    color: #6b3f08; font-size: 26px; transition: transform .5s, opacity .5s; }
+  .sobre-para { position: absolute; left: 0; right: 0; bottom: 12%; z-index: 1; font-family: var(--f-nombre); font-weight: 700; font-size: clamp(28px, 8vw, 36px); color: #fff; }
+  .sobre-toca { font-weight: 700; font-size: 16px; color: var(--oro); animation: respira 1.8s ease-in-out infinite; }
+  #sobre.abierto .solapa { transform: rotateX(180deg); }
+  #sobre.abierto .sello { transform: scale(1.6); opacity: 0; }
+  #sobre.abierto .sobre { animation: none; }
+
+  /* ---------- Acto 4: la carta ---------- */
+  #carta { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity 1.2s;
+    padding: calc(var(--ar) + 18px) max(16px, env(safe-area-inset-right, 0px)) calc(var(--ab) + 18px) max(16px, env(safe-area-inset-left, 0px)); }
+  #carta.ver { opacity: 1; pointer-events: auto; }
+  .papel { width: min(100%, 460px); max-height: 100%; overflow-y: auto; touch-action: pan-y; background: var(--papel); color: var(--tinta-carta); border-radius: 6px;
+    padding: 28px 24px 22px; box-shadow: 0 0 0 1px rgba(255,213,74,.3), 0 30px 70px rgba(0,0,0,.6), 0 0 90px rgba(255,190,90,.18);
+    background-image: radial-gradient(circle at 50% 0%, rgba(255,213,74,.18), transparent 60%), repeating-linear-gradient(transparent 0 29px, rgba(74,42,30,.07) 29px 30px);
+    transform: translateY(26px) rotate(-1.2deg); transition: transform 1.2s cubic-bezier(.2,1.2,.4,1); user-select: text; -webkit-user-select: text; }
+  #carta.ver .papel { transform: none; }
+  .papel h2 { font-family: var(--f-nombre); font-weight: 700; font-size: clamp(30px, 8.5vw, 38px); color: var(--acento-carta); margin-bottom: 10px; }
+  .papel p { font-size: clamp(15px, 4.1vw, 17px); line-height: 1.7; margin-bottom: 14px; opacity: 0; transform: translateY(6px); transition: opacity 1s, transform 1s; text-wrap: pretty; }
+  .papel p.ver { opacity: 1; transform: none; }
+  .papel .firma { font-family: var(--f-nombre); font-weight: 700; font-size: clamp(26px, 7vw, 32px); color: var(--acento-carta); text-align: right; margin: 4px 0 16px; opacity: 0; transition: opacity 1s; }
+  .papel .firma.ver { opacity: 1; }
+  .papel .saltar { display: block; margin: 0 0 6px auto; font: 700 12px var(--f-texto); color: var(--acento-carta); background: none; border: 0; cursor: pointer; opacity: .7; }
+  .rasca { position: relative; border-radius: 8px; overflow: hidden; border: 1px dashed rgba(168,69,42,.45); opacity: 0; transition: opacity .9s; }
+  .rasca.ver { opacity: 1; }
+  .rasca .debajo { padding: 16px 14px; font-size: clamp(15px, 4.1vw, 17px); line-height: 1.6; background: #fff7e6; }
+  .rasca .debajo b { color: var(--acento-carta); }
+  .rasca canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; transition: opacity .8s; }
+  .final { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px; opacity: 0; transition: opacity .8s; pointer-events: none; }
+  .final.ver { opacity: 1; pointer-events: auto; }
+  .final .boton { background: rgba(168,69,42,.08); color: var(--acento-carta); border-color: var(--acento-carta); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sobre, .sobre-toca, #pista.ver, #sig.ver { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="c" aria-hidden="true"></canvas>
+
+<div id="polaroid" aria-label="Foto para revelar"><div class="foto-marco"><img id="foto" src="foto.jpg" alt="Kelin sonriendo en el mar" draggable="false"><div id="quimica"></div></div><div id="pie">Kelin · 27 ✨</div></div>
+<div id="titulo" class="capa"><div class="eyebrow" id="eyebrow"></div><div class="nombre" id="tnombre"></div></div>
+<div id="texto" class="capa"><div id="msg"></div></div>
+<div id="pista" class="capa"></div>
+<div id="contador"></div>
+<button id="sig" class="boton" type="button">Seguir ✨</button>
+<button id="mic" class="boton" type="button">🎤 Soplar de verdad</button>
+<button id="son" type="button" aria-label="Apagar la música">♪</button>
+
+<div id="sobre" role="button" tabindex="0" aria-label="Abrir el sobre">
+  <div class="sobre-pila">
+    <div class="sobre-de">Alguien te programó algo</div>
+    <div class="sobre"><div class="solapa"></div><div class="sello">✦</div><div class="sobre-para">Para: Kelin</div></div>
+    <div class="sobre-toca">Toca para abrir ✉️</div>
+  </div>
+</div>
+
+<div id="carta">
+  <div class="papel" id="papel">
+    <button class="saltar" type="button" id="saltar">Mostrar toda la carta</button>
+    <h2>Querida Kelin:</h2>
+    <p>Hoy cumples 27 años y no quería que fuera un día cualquiera. Por eso, en lugar de comprarte algo, quise hacerte esto con mis propias manos, pensando en ti.</p>
+    <p>Hay personas que pasan por la vida de uno sin dejar huella, y otras que, sin proponérselo, la vuelven más bonita. Tú eres de las segundas.</p>
+    <p>Gracias por tu amistad y por ser exactamente como eres. Que este año te traiga calma, sueños cumplidos y muchos motivos para sonreír. <b>¡Feliz cumpleaños!</b> 🎂</p>
+    <div class="firma" id="firma">Con cariño, Alex</div>
+    <div class="rasca" id="rasca">
+      <div class="debajo"><b>P. D.</b> Cada farol que soltaste se llevó un deseo para ti. Yo me guardé uno más: que dentro de un año volvamos a celebrarte, y que para entonces tengas todavía más motivos para sonreír. 🌻</div>
+      <canvas id="capaRasca" aria-label="Raspa para descubrir la posdata"></canvas>
+    </div>
+    <div class="final" id="final">
+      <button class="boton" type="button" id="otraVez">↻ Vivirlo otra vez</button>
+    </div>
+  </div>
+</div>
+<div id="velo"></div>
+<audio id="cancionAudio" src="cancion.mp3" preload="auto" loop></audio>
+
+<script>
+(() => {
+'use strict';
+/* ✏️ Datos del regalo */
+const NOMBRE = 'Kelin', EDAD = 27;
+
+const $ = id => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b);
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+const easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const vibrar = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+const cv = $('c'), ctx = cv.getContext('2d');
+let W = 0, H = 0;
+function medir() { const d = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+medir(); addEventListener('resize', medir);
+
+function escribir(el, txt, t0, t, vel = 42) {
+  const p = clamp((t - t0) / Math.max(txt.length * vel, 1)), n = Math.round(p * txt.length);
+  if (el.__n !== n || el.__t !== txt) { el.textContent = txt.slice(0, n); el.__n = n; el.__t = txt; }
+  el.classList.toggle('typing', p > 0 && p < 1);
+  return p >= 1;
+}
+function pista(txt) {
+  const el = $('pista'); if (el.__txt === txt) return; el.__txt = txt; el.classList.remove('ver');
+  if (txt) setTimeout(() => { if (el.__txt === txt) { el.textContent = txt; el.classList.add('ver'); } }, 260);
+}
+function puntosTexto(txt, fuente, ancho, alto, paso) {
+  ancho = Math.round(ancho); alto = Math.round(alto);
+  const c = document.createElement('canvas'); c.width = ancho; c.height = alto;
+  const x = c.getContext('2d'); let tam = parseFloat(fuente.match(/(\d+(\.\d+)?)px/)[1]);
+  x.font = fuente; const w = x.measureText(txt).width;
+  if (w > ancho * .92) { tam *= ancho * .92 / w; x.font = fuente.replace(/\d+(\.\d+)?px/, tam + 'px'); }
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, ancho / 2, alto / 2);
+  const d = x.getImageData(0, 0, ancho, alto).data, out = [];
+  for (let yy = 0; yy < alto; yy += paso) for (let xx = 0; xx < ancho; xx += paso) if (d[(yy * ancho + xx) * 4 + 3] > 128) out.push({ x: xx - ancho / 2, y: yy - alto / 2 });
+  return out;
+}
+function destello(x, y, s) {   // estrellita de 4 puntas
+  ctx.beginPath(); ctx.moveTo(x, y - s); ctx.quadraticCurveTo(x, y, x + s, y); ctx.quadraticCurveTo(x, y, x, y + s);
+  ctx.quadraticCurveTo(x, y, x - s, y); ctx.quadraticCurveTo(x, y, x, y - s); ctx.fill();
+}
+
+/* ---------- partículas compartidas ---------- */
+const chispas = [];
+function soltar(x, y, n, cols, f = 4, extra = {}) {
+  for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = rnd(.4, 1) * f;
+    chispas.push(Object.assign({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - f * .45, vida: 0, max: rnd(40, 85), col: cols[(Math.random() * cols.length) | 0], s: rnd(1.4, 3.2), g: .09, forma: 'o' }, extra)); }
+}
+function pintarChispas() {
+  for (let i = chispas.length - 1; i >= 0; i--) {
+    const c = chispas[i]; c.vida++; c.x += c.vx; c.y += c.vy; c.vy += c.g; c.vx *= .985;
+    if (c.vida > c.max) { chispas.splice(i, 1); continue; }
+    ctx.globalAlpha = 1 - c.vida / c.max; ctx.fillStyle = c.col;
+    if (c.forma === 'e') destello(c.x, c.y, c.s * 2.4);
+    else if (c.forma === 'r') { ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.vida / 9 + c.s); ctx.fillRect(-5, -2.5, 10, 5); ctx.restore(); }
+    else { ctx.beginPath(); ctx.arc(c.x, c.y, c.s, 0, 7); ctx.fill(); }
+  }
+  ctx.globalAlpha = 1;
+}
+const COLORES = ['#FFD54A', '#6ad1ff', '#FF4D8D', '#9dff8a', '#c69cff', '#ffa36b'];
+const DORADOS = ['#FFD54A', '#fff3b0', '#ffffff'];
+
+/* ---------- cajita musical (síntesis propia, melodía tradicional de dominio público) ---------- */
+let ac = null, master = null, musicaOn = true, loopId = null;
+const N = { G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99 };
+const MELODIA = [['G4',.75],['G4',.25],['A4',1],['G4',1],['C5',1],['B4',2],
+                 ['G4',.75],['G4',.25],['A4',1],['G4',1],['D5',1],['C5',2],
+                 ['G4',.75],['G4',.25],['G5',1],['E5',1],['C5',1],['B4',1],['A4',2],
+                 ['F5',.75],['F5',.25],['E5',1],['C5',1],['D5',1],['C5',3]];
+function nota(f, t0, dur) {
+  [[1, .5], [2, .14], [3, .05]].forEach(([m, g]) => {
+    const o = ac.createOscillator(), v = ac.createGain();
+    o.type = 'sine'; o.frequency.value = f * m;
+    v.gain.setValueAtTime(0, t0); v.gain.linearRampToValueAtTime(g, t0 + .01); v.gain.exponentialRampToValueAtTime(.0005, t0 + Math.max(1.2, dur));
+    o.connect(v); v.connect(master); o.start(t0); o.stop(t0 + Math.max(1.3, dur + .1));
+  });
+}
+function tocarMelodia() {
+  if (!ac || !musicaOn) return;
+  const beat = .52; let tt = ac.currentTime + .1;
+  for (const [n, d] of MELODIA) { nota(N[n], tt, d * beat); tt += d * beat; }
+  loopId = setTimeout(tocarMelodia, (tt - ac.currentTime + 2.5) * 1000);
+}
+/* Las Mañanitas (archivo de Alex): empieza al tocar el sobre; si el navegador no la deja sonar, suena la cajita musical */
+const audio = $('cancionAudio'); let usaCancion = false;
+function iniciarMusica() {
+  $('son').classList.add('ver'); usaCancion = true; audio.volume = .9;
+  const pr = audio.play();
+  if (pr && pr.catch) pr.catch(() => { usaCancion = false; iniciarCajita(); });
+}
+function iniciarCajita() {
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createGain(); master.gain.value = musicaOn ? .16 : 0; master.connect(ac.destination);
+    $('son').classList.add('ver'); tocarMelodia();
+  } catch (e) { ac = null; }
+}
+$('son').addEventListener('click', e => {
+  e.stopPropagation(); musicaOn = !musicaOn;
+  $('son').textContent = musicaOn ? '♪' : '🔇'; $('son').setAttribute('aria-label', musicaOn ? 'Apagar la música' : 'Encender la música');
+  if (usaCancion) { if (musicaOn) audio.play().catch(() => {}); else audio.pause(); return; }
+  clearTimeout(loopId);
+  if (!ac) return;
+  master.gain.value = musicaOn ? .16 : 0;
+  if (musicaOn) { ac.resume(); tocarMelodia(); }
+});
+
+/* ---------- flujo de actos ---------- */
+let acto = 0, ta = 0, t = 0;
+const initActo = {};
+function irA(n) {
+  $('sig').classList.remove('ver'); pista(''); $('velo').classList.add('ver');
+  setTimeout(() => {
+    acto = n; ta = t; chispas.length = 0; seguirActo = -1; $('texto').classList.remove('arriba');
+    $('msg').textContent = ''; $('msg').__n = -1; $('msg').__t = ''; $('titulo').classList.remove('ver'); $('contador').classList.remove('ver');
+    initActo[n] && initActo[n]();
+    $('velo').classList.remove('ver');
+  }, 650);
+}
+let alSeguir = null;
+function mostrarSeguir(txt, fn) { $('sig').textContent = txt; alSeguir = fn; $('sig').classList.add('ver'); }
+let seguirActo = -1;   // el botón «Seguir» se ofrece una sola vez por acto
+function ofrecerSeguir(txt, fn) { if (seguirActo === acto) return; seguirActo = acto; mostrarSeguir(txt, fn); }
+$('sig').addEventListener('click', e => { e.stopPropagation(); if (alSeguir) { const f = alSeguir; alSeguir = null; f(); } });
+
+/* ---------- Acto 0: el sobre ---------- */
+function abrirSobre() {
+  const s = $('sobre'); if (s.classList.contains('abierto')) return;
+  s.classList.add('abierto'); vibrar([20, 40, 60]); iniciarMusica();
+  setTimeout(() => { s.classList.add('fuera'); acto = 1; ta = t; initActo[1](); }, 1100);
+}
+$('sobre').addEventListener('click', abrirSobre);
+$('sobre').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirSobre(); } });
+
+/* ---------- Acto 1: una foto Polaroid que se revela frotándola con el dedo ---------- */
+const fondo = Array.from({ length: 460 }, () => ({ x: Math.random(), y: Math.random() * .85, r: rnd(.3, 1.5), f: rnd(0, 6) }));
+function cielo() {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#02030d'); g.addColorStop(.6, '#0a0f2e'); g.addColorStop(1, '#1b1446');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (const s of fondo) { ctx.fillStyle = `rgba(255,255,255,${.3 + .6 * (.5 + .5 * Math.sin(t / 600 + s.f))})`; ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 7); ctx.fill(); }
+}
+const polvo = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), v: rnd(.05, .2), r: rnd(.6, 2), f: rnd(0, 6) }));
+let revela = 0, frotando = false, ultimo = null, tRevelada = -1;
+const MSG1 = 'Hay sonrisas que lo iluminan todo. La tuya es una de ellas.';
+initActo[1] = () => {
+  revela = 0; frotando = false; ultimo = null; tRevelada = -1; aplicarRevelado();
+  $('pie').classList.remove('ver'); $('polaroid').classList.add('ver');
+};
+function aplicarRevelado() {
+  const p = easeInOut(revela);
+  $('foto').style.filter = `sepia(${(1 - p) * .9}) saturate(${.2 + .8 * p}) brightness(${.35 + .65 * p}) contrast(${.8 + .2 * p}) blur(${(1 - p) * 3}px)`;
+  $('quimica').style.opacity = String(1 - p);
+}
+function frotar(x, y) {
+  if (tRevelada > 0) return;
+  const d = ultimo ? Math.hypot(x - ultimo.x, y - ultimo.y) : 0; ultimo = { x, y };
+  revela = Math.min(1, revela + d / 2600); aplicarRevelado();
+  if (Math.random() < .25) soltar(x, y, 1, ['#fff3c4', '#FFD54A'], 1.2, { forma: 'e', s: rnd(.8, 1.6), g: -.01 });
+  if (revela >= 1) revelada();
+}
+function revelada() {
+  tRevelada = t; frotando = false; vibrar([30, 50, 120]); pista('');
+  const r = $('polaroid').getBoundingClientRect();
+  for (let i = 0; i < 50; i++) soltar(r.left + rnd(0, r.width), r.top + rnd(0, r.height * .8), 1, DORADOS, 4, { forma: 'e', s: rnd(1.2, 2.6) });
+  setTimeout(() => $('pie').classList.add('ver'), 500);
+}
+$('polaroid').addEventListener('pointerdown', e => { if (acto !== 1 || tRevelada > 0) return; frotando = true; ultimo = { x: e.clientX, y: e.clientY }; revela = Math.min(1, revela + .03); aplicarRevelado(); try { $('polaroid').setPointerCapture(e.pointerId); } catch (_) {} });
+$('polaroid').addEventListener('pointermove', e => { if (frotando && acto === 1) frotar(e.clientX, e.clientY); });
+const soltarFoto = () => { frotando = false; ultimo = null; };
+$('polaroid').addEventListener('pointerup', soltarFoto); $('polaroid').addEventListener('pointercancel', soltarFoto);
+function dibujarPolaroid() {
+  const e = t - ta;
+  ctx.fillStyle = '#120c14'; ctx.fillRect(0, 0, W, H);
+  const lz = ctx.createRadialGradient(W / 2, H * .4, 0, W / 2, H * .4, Math.max(W, H) * .6);
+  lz.addColorStop(0, `rgba(255,190,110,${.16 + .1 * (tRevelada > 0 ? 1 : revela)})`); lz.addColorStop(1, 'rgba(255,190,110,0)');
+  ctx.fillStyle = lz; ctx.fillRect(0, 0, W, H);
+  for (const p of polvo) {   // motitas de luz flotando
+    p.y -= p.v / H; if (p.y < -.02) { p.y = 1.02; p.x = Math.random(); }
+    ctx.fillStyle = `rgba(255,220,150,${.15 + .25 * (.5 + .5 * Math.sin(t / 800 + p.f))})`;
+    ctx.beginPath(); ctx.arc(p.x * W + Math.sin(t / 1500 + p.f) * 12, p.y * H, p.r, 0, 7); ctx.fill();
+  }
+  pintarChispas();
+  if (e > 1300 && revela === 0) pista('Frota la foto con el dedo para revelarla 📸');
+  else if (revela > 0 && revela < 1 && !frotando) pista('Sigue frotando… ya casi aparece');
+  else if (frotando) pista('');
+  if (tRevelada > 0) {
+    const tm = tRevelada + 2000;
+    if (escribir($('msg'), MSG1, tm, t, 45) && t > tm + MSG1.length * 45 + 900) ofrecerSeguir('Hay más… ✨', () => { $('polaroid').classList.remove('ver'); irA(2); });
+  }
+}
+
+/* ---------- Acto 2: pastel con velas «2» y «7» ---------- */
+let soplos = 0, tSoplo = null, viento = 0, apagadas = [null, null], globos = [], palabras = [], reventados = 0, tGlobos = -1;
+let micActivo = false, analizador = null, datosMic = null, flujo = null, energia = 0;
+const PALABRAS = ['tu risa', 'tu luz', 'tu magia', 'tu fuerza', 'tu nobleza', 'tu locura bonita', 'tu valentía'];
+initActo[2] = () => {
+  soplos = 0; tSoplo = null; viento = 0; apagadas = [null, null]; globos = []; palabras = []; reventados = 0; tGlobos = -1;
+  $('eyebrow').textContent = 'Pide un deseo,'; $('tnombre').textContent = NOMBRE;
+  setTimeout(() => $('titulo').classList.add('ver'), 600);
+  setTimeout(() => { if (acto === 2 && tSoplo === null) { pista('Cierra los ojos, pide un deseo… y sopla (o toca) 🌬️'); if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) $('mic').classList.add('ver'); } }, 2600);
+};
+async function pedirMic() {
+  try {
+    flujo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } });
+    const actx = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const src = actx.createMediaStreamSource(flujo); analizador = actx.createAnalyser(); analizador.fftSize = 512;
+    src.connect(analizador); datosMic = new Uint8Array(analizador.fftSize);
+    micActivo = true; $('mic').classList.add('oye'); $('mic').textContent = '🎤 Sopla a tu celular…';
+  } catch (e) { $('mic').classList.remove('ver'); pista('Sin micrófono: toca el pastel para soplar 🌬️'); }
+}
+function pararMic() { if (flujo) flujo.getTracks().forEach(tr => tr.stop()); micActivo = false; $('mic').classList.remove('ver'); }
+$('mic').addEventListener('click', e => { e.stopPropagation(); if (!micActivo) pedirMic(); });
+function escucharMic() {
+  if (!micActivo || tSoplo !== null) return;
+  analizador.getByteTimeDomainData(datosMic); let suma = 0;
+  for (const v of datosMic) { const x = (v - 128) / 128; suma += x * x; }
+  const nivel = Math.sqrt(suma / datosMic.length);
+  if (nivel > .12) { viento = Math.max(viento, nivel * 5); energia += nivel; if (energia > 2.2) { energia = 0; puff(); } } else energia = Math.max(0, energia - .05);
+}
+function puff() {
+  if (tSoplo !== null || t - ta < 2000) return;
+  soplos++; viento = 1.3; vibrar(20);
+  if (soplos === 1) { apagadas[0] = t; pista('¡Bien! Ahora el 7 🌬️'); }   // un soplido por vela
+  else { apagadas[1] = t; celebrar(); }
+}
+function celebrar() {
+  tSoplo = t; pararMic(); pista(''); vibrar([40, 60, 140]);
+  $('titulo').classList.remove('ver');
+  setTimeout(() => { $('eyebrow').textContent = '¡Feliz cumpleaños!'; $('titulo').classList.add('ver'); }, 500);
+  for (let i = 0; i < 200; i++) { const a = -Math.PI / 2 + rnd(-1.3, 1.3), v = rnd(4, 12);
+    chispas.push({ x: W / 2, y: H * .45, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 0, max: rnd(110, 180), col: COLORES[i % 6], s: rnd(0, 6), g: .12, forma: 'r' }); }
+  setTimeout(() => {
+    if (acto !== 2) return;
+    const cols = ['#FF4D8D', '#FFD54A', '#6ad1ff', '#9dff8a', '#c69cff', '#ffa36b', '#7fe0d0'];
+    globos = cols.map((c, i) => ({ x: W * (.1 + i * .133) + rnd(-10, 10), y: H + 30 + rnd(0, 140), v: rnd(1.1, 1.7), r: rnd(24, 31), c, f: rnd(0, 6), roto: false, palabra: PALABRAS[i] }));
+    tGlobos = t; pista('Revienta los globos 🎈');
+  }, 2200);
+}
+const globoXY = g => ({ x: g.x + Math.sin(t / 700 + g.f) * 12, y: g.y });
+function reventar(x, y) {
+  for (const g of globos) {
+    if (g.roto) continue; const p = globoXY(g);
+    if (Math.hypot(x - p.x, y - p.y) < g.r * 1.5) {
+      g.roto = true; reventados++; vibrar(30);
+      soltar(p.x, p.y, 36, [g.c, '#fff'], 5, { forma: 'r', s: rnd(0, 6), g: .1 });
+      palabras.push({ x: p.x, y: p.y, txt: g.palabra, t0: t, c: g.c });
+      if (reventados === 1) pista('Todo eso es lo que te hace única ✨');
+      return;
+    }
+  }
+}
+function tocarPastel(x, y) { if (tSoplo === null) puff(); else reventar(x, y); }
+const rect = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); };
+const luces = Array.from({ length: 36 }, () => ({ x: Math.random(), y: Math.random(), r: rnd(20, 80), h: [330, 45, 280, 190][(Math.random() * 4) | 0], f: rnd(0, 6) }));
+function dibujarPastel() {
+  const e = t - ta;
+  ctx.fillStyle = '#140a1f'; ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'lighter';
+  for (const l of luces) { const a = (.05 + .04 * Math.sin(t / 900 + l.f)) * (tSoplo === null ? .7 : 1.25);
+    const g = ctx.createRadialGradient(l.x * W, l.y * H, 0, l.x * W, l.y * H, l.r); g.addColorStop(0, `hsla(${l.h},90%,65%,${a})`); g.addColorStop(1, `hsla(${l.h},90%,65%,0)`);
+    ctx.fillStyle = g; ctx.fillRect(l.x * W - l.r, l.y * H - l.r, l.r * 2, l.r * 2); }
+  ctx.globalCompositeOperation = 'source-over';
+
+  const cx = W / 2, base = H * .66, ancho = Math.min(W * .64, 300), p = easeOut(clamp((e - 200) / 900)), sube = (1 - p) * 60;
+  ctx.save(); ctx.globalAlpha = p; ctx.translate(0, sube);
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.ellipse(cx, base + 6, ancho * .62, 14, 0, 0, 7); ctx.fill();
+  const pisos = [{ w: ancho, h: 72, c1: '#ff8fb8', c2: '#e85d92' }, { w: ancho * .74, h: 58, c1: '#ffe0ec', c2: '#f3a9c6' }];
+  let y = base;
+  pisos.forEach((pz, i) => {
+    y -= pz.h;
+    const g = ctx.createLinearGradient(cx - pz.w / 2, 0, cx + pz.w / 2, 0); g.addColorStop(0, pz.c2); g.addColorStop(.5, pz.c1); g.addColorStop(1, pz.c2);
+    ctx.fillStyle = g; rect(cx - pz.w / 2, y, pz.w, pz.h, 10); ctx.fill();
+    ctx.fillStyle = i ? '#fff' : '#fff4f8'; ctx.beginPath(); ctx.moveTo(cx - pz.w / 2, y + 6);
+    for (let k = 0; k <= 9; k++) { const x = cx - pz.w / 2 + pz.w * k / 9; ctx.quadraticCurveTo(x - pz.w / 18, y + 16 + ((k * 37) % 13), x, y + 8); }
+    ctx.lineTo(cx + pz.w / 2, y); ctx.lineTo(cx - pz.w / 2, y); ctx.fill();
+    for (let k = 0; k < 12; k++) { ctx.fillStyle = ['#FFD54A', '#6ad1ff', '#9dff8a', '#c69cff'][k % 4];
+      ctx.save(); ctx.translate(cx - pz.w / 2 + 12 + ((k * 53) % (pz.w - 24)), y + 26 + ((k * 29) % (pz.h - 32))); ctx.rotate(k); ctx.fillRect(-4, -1.5, 8, 3); ctx.restore(); }
+  });
+  ctx.fillStyle = '#c22a63'; ctx.font = `700 ${Math.round(Math.min(30, ancho * .12))}px 'Dancing Script'`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(NOMBRE, cx, base - 30);
+  ctx.restore();
+
+  // velas «2» y «7»
+  const pv = easeOut(clamp((e - 1100) / 700)), top = y + sube, tam = Math.min(78, W * .19), llamas = [];
+  if (pv > 0) {
+    ctx.save(); ctx.font = `700 ${tam}px 'Quicksand'`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ['2', '7'].forEach((d, i) => {
+      const x = cx + (i ? 1 : -1) * tam * .34, yb = top + 4 - (1 - pv) * 40;
+      ctx.globalAlpha = pv;
+      const g = ctx.createLinearGradient(0, yb - tam * .75, 0, yb); g.addColorStop(0, '#FFE58A'); g.addColorStop(1, '#FFB03A');
+      ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round'; ctx.strokeText(d, x, yb);
+      ctx.fillStyle = g; ctx.fillText(d, x, yb);
+      const mt = yb - tam * .74;
+      ctx.strokeStyle = '#3a2a2a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, mt); ctx.lineTo(x, mt - 8); ctx.stroke();
+      llamas.push({ x, y: mt - 8 });
+    });
+    ctx.restore();
+  }
+  viento *= .94; escucharMic();
+  llamas.forEach((l, i) => {
+    const ap = apagadas[i] == null ? 0 : clamp((t - apagadas[i]) / 350);
+    const vac = 1 + Math.sin(t / 90 + i * 1.7) * .08 + Math.sin(t / 37 + i) * .05;
+    const s = (1 - ap) * vac * (1 - Math.min(viento, 1) * .3), inc = Math.sin(t / 200 + i) * 2 + viento * 14 + ap * 10;
+    if (s > .02) {
+      const halo = ctx.createRadialGradient(l.x, l.y - 10, 0, l.x, l.y - 10, 48 * s); halo.addColorStop(0, 'rgba(255,200,90,.5)'); halo.addColorStop(1, 'rgba(255,200,90,0)');
+      ctx.fillStyle = halo; ctx.fillRect(l.x - 55, l.y - 65, 110, 110);
+      ctx.save(); ctx.translate(l.x, l.y); ctx.scale(s * 1.2, s * 1.2);
+      const g = ctx.createRadialGradient(0, -6, 1, 0, -8, 14); g.addColorStop(0, '#fff8d0'); g.addColorStop(.5, '#ffc93c'); g.addColorStop(1, 'rgba(255,110,40,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 2); ctx.bezierCurveTo(-8, -4, -5 + inc, -14, inc, -24); ctx.bezierCurveTo(5 + inc, -14, 8, -4, 0, 2); ctx.fill(); ctx.restore();
+    } else if (apagadas[i] != null) {
+      const h = t - apagadas[i]; if (h < 2200) for (let k = 0; k < 4; k++) {
+        const pp = (h / 2200 + k * .2) % 1; ctx.fillStyle = `rgba(220,220,235,${.32 * (1 - pp)})`;
+        ctx.beginPath(); ctx.arc(l.x + Math.sin(pp * 8 + k) * 7, l.y - 8 - pp * 70, 3 + pp * 9, 0, 7); ctx.fill(); }
+    }
+  });
+
+  for (const g of globos) {
+    if (g.roto) continue; g.y -= g.v; if (g.y < -90) g.y = H + 60;
+    const { x, y: gy } = globoXY(g);
+    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, gy + g.r * 1.2);
+    ctx.quadraticCurveTo(x + Math.sin(t / 300 + g.f) * 8, gy + g.r * 2, x, gy + g.r * 3); ctx.stroke();
+    const gr = ctx.createRadialGradient(x - g.r * .35, gy - g.r * .4, 2, x, gy, g.r * 1.3); gr.addColorStop(0, '#fff'); gr.addColorStop(.25, g.c); gr.addColorStop(1, g.c);
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(x, gy, g.r, g.r * 1.2, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = g.c; ctx.beginPath(); ctx.moveTo(x - 4, gy + g.r * 1.22); ctx.lineTo(x + 4, gy + g.r * 1.22); ctx.lineTo(x, gy + g.r * 1.12); ctx.fill();
+  }
+  pintarChispas();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const w of palabras) {
+    const p = (t - w.t0) / 2600; if (p > 1) continue;
+    ctx.globalAlpha = p < .15 ? p / .15 : 1 - Math.max(0, (p - .6) / .4);
+    ctx.font = `700 ${Math.round(26 + 6 * easeOut(clamp(p * 4)))}px 'Dancing Script'`;
+    ctx.fillStyle = '#fff'; ctx.shadowColor = w.c; ctx.shadowBlur = 14; ctx.fillText(w.txt, clamp(w.x, 80, W - 80), w.y - p * 70);
+    ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+  }
+  if (tGlobos > 0 && (reventados >= 4 || t - tGlobos > 11000)) ofrecerSeguir('Ven, vamos al lago 🏮', () => irA(3));
+}
+
+/* ---------- Acto 3: faroles de los deseos sobre el lago (ella suelta 5; el cielo se llena hasta 27) ---------- */
+const DESEOS = [
+  'Que este año te sorprenda bonito, una y otra vez.',
+  'Que nunca te falten motivos para reírte a carcajadas.',
+  'Que se cumpla eso que todavía no le has contado a nadie.',
+  'Que la vida te devuelva multiplicado todo lo que das.',
+  'Que siempre tengas cerca a la gente que te quiere bien.'
+];
+const SUYOS = DESEOS.length;
+const MSG3 = `${EDAD} faroles, uno por cada año que llevas haciendo de este mundo un lugar más bonito.`;
+let faroles = [], esperando = null, soltados = 0, tLlenar = -1, deseoActual = null;
+const agua = () => H * .8;
+initActo[3] = () => {
+  faroles = []; esperando = null; soltados = 0; tLlenar = -1; deseoActual = null;
+  nuevoFarol();
+  setTimeout(() => { if (acto !== 3) return; pista('Toca el farol para soltarlo con un deseo 🏮'); $('contador').classList.add('ver'); }, 1400);
+};
+function nuevoFarol() {
+  if (acto !== 3) return;
+  esperando = { x: W / 2, y: agua() - 46, x0: W / 2, y0: agua() - 46, s: 1, aparece: t, estado: 'espera', f: rnd(0, 6) };
+  faroles.push(esperando);
+}
+function soltarFarol(f, t0, dur, tx, ty, ts) { Object.assign(f, { estado: 'sube', t0, dur, tx, ty, ts }); }
+function tocarFaroles() {
+  if (!esperando || t - esperando.aparece < 500) return;
+  const f = esperando; esperando = null; soltados++; vibrar(20);
+  soltarFarol(f, t, rnd(8000, 10000), W * rnd(.18, .82), H * rnd(.1, .4), rnd(.42, .6));
+  soltar(f.x, f.y, 18, DORADOS, 2.5, { forma: 'e', s: rnd(1, 2), g: -.02 });
+  deseoActual = { txt: DESEOS[soltados - 1], t0: t + 300 };
+  if (soltados >= SUYOS) pista('');
+  if (soltados < SUYOS) setTimeout(nuevoFarol, 2600); else setTimeout(llenarCielo, 4200);
+}
+function llenarCielo() {
+  if (acto !== 3) return;
+  tLlenar = t; deseoActual = null; $('msg').textContent = ''; $('msg').__t = '';
+  for (let i = 0; i < EDAD - SUYOS; i++) {
+    const x0 = W * rnd(.05, .95), f = { x: x0, y: agua() + 10, x0, y0: agua() - rnd(0, 20), s: rnd(.55, .8), f: rnd(0, 6), estado: 'espera', oculto: true };
+    soltarFarol(f, t + i * 380, rnd(9000, 12000), x0 + rnd(-40, 40), H * rnd(.04, .5), rnd(.2, .45));
+    f.s0 = f.s; faroles.push(f);
+  }
+}
+function pintarFarol(x, y, s, luz) {
+  const g = ctx.createRadialGradient(x, y + 6 * s, 0, x, y + 6 * s, 70 * s);
+  g.addColorStop(0, `rgba(255,170,70,${.42 * luz})`); g.addColorStop(1, 'rgba(255,170,70,0)');
+  ctx.fillStyle = g; ctx.fillRect(x - 70 * s, y - 64 * s, 140 * s, 140 * s);
+  ctx.beginPath();
+  ctx.moveTo(x - 15 * s, y - 20 * s); ctx.quadraticCurveTo(x, y - 27 * s, x + 15 * s, y - 20 * s);
+  ctx.lineTo(x + 11 * s, y + 20 * s); ctx.quadraticCurveTo(x, y + 23 * s, x - 11 * s, y + 20 * s); ctx.closePath();
+  const p = ctx.createRadialGradient(x, y + 14 * s, 1, x, y + 4 * s, 30 * s);
+  p.addColorStop(0, '#fff6d0'); p.addColorStop(.45, '#ffc060'); p.addColorStop(1, '#e0702a');
+  ctx.fillStyle = p; ctx.fill();
+  ctx.strokeStyle = 'rgba(150,60,20,.35)'; ctx.lineWidth = Math.max(.6, s);
+  ctx.beginPath(); ctx.moveTo(x, y - 24 * s); ctx.lineTo(x, y + 21 * s); ctx.stroke();
+  ctx.fillStyle = `rgba(255,250,220,${.8 * luz})`; ctx.beginPath(); ctx.ellipse(x, y + 17 * s, 3 * s, 4.5 * s, 0, 0, 7); ctx.fill();
+}
+function posFarol(f) {
+  if (f.estado === 'espera') return { x: f.x0, y: f.y0 + Math.sin(t / 500 + f.f) * 3, s: f.s };
+  const e = clamp((t - f.t0) / f.dur), ee = easeOut(e);
+  return { x: f.x0 + (f.tx - f.x0) * ee + Math.sin(t / 1300 + f.f) * 10 * ee, y: f.y0 + (f.ty - f.y0) * ee + Math.sin(t / 900 + f.f) * 4 * ee, s: (f.s0 || 1) + (f.ts - (f.s0 || 1)) * ee };
+}
+function dibujarFaroles() {
+  const wl = agua();
+  const g = ctx.createLinearGradient(0, 0, 0, wl); g.addColorStop(0, '#060a20'); g.addColorStop(.65, '#16163d'); g.addColorStop(1, '#3a2348');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, wl);
+  for (let i = 0; i < 160; i++) { const s = fondo[i]; ctx.fillStyle = `rgba(255,255,255,${.2 + .4 * (.5 + .5 * Math.sin(t / 700 + s.f))})`; ctx.fillRect(s.x * W, s.y * wl * .8, s.r, s.r); }
+  // luna
+  ctx.fillStyle = 'rgba(255,240,210,.9)'; ctx.beginPath(); ctx.arc(W * .82, H * .1, 16, 0, 7); ctx.fill();
+  const lg = ctx.createRadialGradient(W * .82, H * .1, 10, W * .82, H * .1, 70); lg.addColorStop(0, 'rgba(255,240,210,.22)'); lg.addColorStop(1, 'rgba(255,240,210,0)');
+  ctx.fillStyle = lg; ctx.fillRect(W * .82 - 70, H * .1 - 70, 140, 140);
+  // colinas al fondo
+  ctx.fillStyle = '#0c0b22'; ctx.beginPath(); ctx.moveTo(0, wl);
+  for (let x = 0; x <= W; x += 10) ctx.lineTo(x, wl - 18 - Math.abs(Math.sin(x / W * 3.4 + .6)) * 46 - Math.sin(x / W * 9) * 6); ctx.lineTo(W, wl); ctx.fill();
+  // agua
+  const ag = ctx.createLinearGradient(0, wl, 0, H); ag.addColorStop(0, '#1a1638'); ag.addColorStop(1, '#05040f');
+  ctx.fillStyle = ag; ctx.fillRect(0, wl, W, H - wl);
+
+  const vis = faroles.filter(f => !(f.oculto && t < f.t0)).map(f => ({ f, p: posFarol(f) })).sort((a, b) => a.p.s - b.p.s);
+  // reflejos
+  ctx.save(); ctx.beginPath(); ctx.rect(0, wl, W, H - wl); ctx.clip();
+  for (const { p } of vis) {
+    const ry = 2 * wl - p.y, k = clamp(1 - (wl - p.y) / (H * .9)) * .5;
+    if (k <= 0) continue;
+    const rg = ctx.createRadialGradient(p.x, ry, 0, p.x, ry, 40 * p.s);
+    rg.addColorStop(0, `rgba(255,170,70,${.5 * k})`); rg.addColorStop(1, 'rgba(255,170,70,0)');
+    ctx.fillStyle = rg; ctx.fillRect(p.x - 40 * p.s, ry - 40 * p.s, 80 * p.s, 80 * p.s);
+    for (let j = 0; j < 3; j++) { ctx.fillStyle = `rgba(255,200,120,${.35 * k})`; ctx.fillRect(p.x - (10 + j * 4) * p.s + Math.sin(t / 300 + j) * 3, ry + (j * 7 - 6) * p.s, (20 + j * 8) * p.s, 1.4); }
+  }
+  ctx.restore();
+  for (let i = 0; i < 22; i++) { const yy = wl + 8 + (i * 29 % Math.max(1, H - wl - 10)), xx = (i * 131 + t * .015 * (i % 3 + 1)) % W;
+    ctx.fillStyle = `rgba(200,190,255,${.05 + .05 * Math.sin(t / 400 + i)})`; ctx.fillRect(xx, yy, 16 + (i % 4) * 8, 1.2); }
+
+  for (const { f, p } of vis) {
+    pintarFarol(p.x, p.y, p.s, .85 + .15 * Math.sin(t / 120 + f.f));
+    if (f === esperando) { const pul = .5 + .5 * Math.sin(t / 260); ctx.strokeStyle = `rgba(255,213,74,${.25 + .35 * pul})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.x, p.y, 38 + pul * 8, 0, 7); ctx.stroke(); }
+  }
+  pintarChispas();
+
+  const lanzados = soltados + faroles.filter(f => f.oculto && t >= f.t0).length;
+  $('contador').textContent = `🏮 ${lanzados} / ${EDAD}`;
+  if (deseoActual) escribir($('msg'), deseoActual.txt, deseoActual.t0, t, 40);
+  if (soltados === 1 && esperando) pista('Suelta otro 🏮');
+  if (tLlenar > 0) {
+    const tm = tLlenar + (EDAD - SUYOS) * 380 + 1200;
+    if (t > tm && lanzados >= EDAD) {
+      if (escribir($('msg'), MSG3, tm, t, 45) && t > tm + MSG3.length * 45 + 1000) ofrecerSeguir('Una última cosa ✉️', () => irA(4));
+    }
+  }
+}
+
+/* ---------- Acto 4: la carta con P. D. para raspar ---------- */
+const petalos = Array.from({ length: 34 }, () => ({ x: Math.random(), y: Math.random(), v: rnd(.4, 1), r: rnd(0, 6), vr: rnd(-.02, .02), s: rnd(6, 11), f: rnd(0, 6) }));
+let timersCarta = [];
+function revelarCarta(todo) {
+  timersCarta.forEach(clearTimeout); timersCarta = [];
+  const ps = [...document.querySelectorAll('.papel p'), $('firma')];
+  if (todo) { ps.forEach(p => p.classList.add('ver')); mostrarRasca(); $('saltar').hidden = true; return; }
+  let d = 900;
+  ps.forEach((p, i) => {
+    timersCarta.push(setTimeout(() => { p.classList.add('ver'); if (i > 0) p.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, d));
+    d += Math.max(1800, p.textContent.length * 26);
+  });
+  timersCarta.push(setTimeout(() => { mostrarRasca(); $('saltar').hidden = true; }, d));
+}
+function mostrarRasca() {
+  if ($('rasca').classList.contains('ver')) return;
+  $('rasca').classList.add('ver'); prepararRasca();
+  setTimeout(() => $('rasca').scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 300);
+}
+$('saltar').addEventListener('click', () => revelarCarta(true));
+initActo[4] = () => { $('carta').classList.add('ver'); $('saltar').hidden = false; $('papel').scrollTop = 0; revelarCarta(false); };
+function dibujarCarta() {
+  ctx.fillStyle = '#120c14'; ctx.fillRect(0, 0, W, H);
+  const g = ctx.createRadialGradient(W / 2, H * .5, 0, W / 2, H * .5, Math.max(W, H) * .7);
+  g.addColorStop(0, `rgba(255,170,80,${.2 + .03 * Math.sin(t / 130)})`); g.addColorStop(1, 'rgba(255,170,80,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (const p of petalos) {   // pétalos de girasol cayendo
+    p.y += p.v / H * 1.6; p.r += p.vr; if (p.y > 1.05) { p.y = -.05; p.x = Math.random(); }
+    const x = p.x * W + Math.sin(t / 900 + p.f) * 20, y = p.y * H;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(p.r); ctx.fillStyle = 'rgba(255,213,74,.75)'; ctx.beginPath(); ctx.ellipse(0, 0, p.s * .38, p.s, 0, 0, 7); ctx.fill(); ctx.restore();
+  }
+  pintarChispas();
+}
+let rasCtx = null, rasCv = null, raspando = false, rasHecho = false, rasMov = 0;
+function prepararRasca() {
+  rasCv = $('capaRasca'); const r = rasCv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+  rasCv.width = r.width * d; rasCv.height = r.height * d; rasCtx = rasCv.getContext('2d'); rasCtx.setTransform(d, 0, 0, d, 0, 0);
+  rasCtx.globalCompositeOperation = 'source-over';
+  const g = rasCtx.createLinearGradient(0, 0, r.width, r.height); g.addColorStop(0, '#e9b93a'); g.addColorStop(.5, '#ffe58a'); g.addColorStop(1, '#d9a02a');
+  rasCtx.fillStyle = g; rasCtx.fillRect(0, 0, r.width, r.height);
+  for (let i = 0; i < 160; i++) { rasCtx.fillStyle = `rgba(255,255,255,${rnd(.1, .4)})`; rasCtx.fillRect(rnd(0, r.width), rnd(0, r.height), 1.5, 1.5); }
+  rasCtx.fillStyle = '#7a4a10'; rasCtx.font = "700 16px Quicksand, sans-serif"; rasCtx.textAlign = 'center'; rasCtx.textBaseline = 'middle';
+  rasCtx.fillText('Raspa aquí con el dedo ✨', r.width / 2, r.height / 2);
+  rasCtx.globalCompositeOperation = 'destination-out';
+}
+function raspar(e) {
+  if (!rasCtx || rasHecho) return;
+  const r = rasCv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  rasCtx.beginPath(); rasCtx.arc(x, y, 22, 0, 7); rasCtx.fill();
+  if (++rasMov % 8 === 0) {
+    const d = rasCtx.getImageData(0, 0, rasCv.width, rasCv.height).data; let vacio = 0, tot = 0;
+    for (let i = 3; i < d.length; i += 64) { tot++; if (d[i] < 40) vacio++; }
+    if (vacio / tot > .5) terminarRasca();
+  }
+}
+function terminarRasca() {
+  rasHecho = true; rasCv.style.opacity = 0; rasCv.style.pointerEvents = 'none'; vibrar([30, 50, 120]);
+  for (let i = 0; i < 60; i++) soltar(W / 2 + rnd(-W * .3, W * .3), H * .7, 1, DORADOS, 6, { forma: 'e', s: rnd(1.5, 3) });
+  setTimeout(() => $('final').classList.add('ver'), 900);
+}
+$('capaRasca').addEventListener('pointerdown', e => { raspando = true; rasCv.setPointerCapture && rasCv.setPointerCapture(e.pointerId); raspar(e); });
+$('capaRasca').addEventListener('pointermove', e => { if (raspando) raspar(e); });
+addEventListener('pointerup', () => raspando = false);
+addEventListener('pointercancel', () => raspando = false);
+$('otraVez').addEventListener('click', () => {
+  timersCarta.forEach(clearTimeout); timersCarta = [];
+  $('carta').classList.remove('ver'); $('final').classList.remove('ver'); $('polaroid').classList.remove('ver'); $('rasca').classList.remove('ver');
+  document.querySelectorAll('.papel p, #firma').forEach(p => p.classList.remove('ver'));
+  rasHecho = false; rasMov = 0; if (rasCv) { rasCv.style.opacity = 1; rasCv.style.pointerEvents = ''; }
+  irA(1);
+});
+
+/* ---------- toques en el lienzo ---------- */
+cv.addEventListener('pointerdown', e => {
+  if (acto === 1) { /* la foto tiene sus propios toques */ }
+  else if (acto === 2) tocarPastel(e.clientX, e.clientY);
+  else if (acto === 3) tocarFaroles();
+  if (acto >= 1) soltar(e.clientX, e.clientY, 5, DORADOS, 2.5, { forma: 'e', s: rnd(1.2, 2.2) });
+});
+
+function frame(now) {
+  t = now;
+  if (acto === 0) cielo();
+  else if (acto === 1) dibujarPolaroid();
+  else if (acto === 2) dibujarPastel();
+  else if (acto === 3) dibujarFaroles();
+  else dibujarCarta();
+  requestAnimationFrame(frame);
+}
+const listo = () => requestAnimationFrame(frame);
+(document.fonts && document.fonts.load ? Promise.all([document.fonts.load("700 100px 'Dancing Script'"), document.fonts.load("700 60px 'Quicksand'")]).catch(() => {}) : Promise.resolve()).then(listo);
+})();
+</script>
+
+</body>
+</html>
